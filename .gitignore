@@ -1,0 +1,10 @@
+.DS_Store
+.env
+*.keystore
+*.jks
+*.p12
+service-account*.json
+youtube-token.json
+client_secret*.json
+*.aab
+*.apk

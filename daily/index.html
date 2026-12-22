@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en-US" data-theme="paper" data-large="false">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Postcard Logic Daily — Free Kakuro &amp; Killer Sudoku</title>
+    <meta name="description" content="Play one calm daily Kakuro or Killer Sudoku puzzle right in your browser. Large print, no ticking timer, built-in sum helper, and a vintage watercolor postcard reward.">
+    <meta name="theme-color" content="#f7f1e3">
+    <link rel="canonical" href="https://easycube-games.github.io/daily/">
+    <link rel="icon" href="../assets/favicon.png" type="image/png" sizes="48x48">
+
+    <!-- Open Graph for spoiler-free sharing in family chats, Reddit & Bluesky -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://easycube-games.github.io/daily/">
+    <meta property="og:title" content="Postcard Logic Daily — Free Kakuro &amp; Killer Sudoku">
+    <meta property="og:description" content="One shared daily logic puzzle. No timers, large print, step-by-step hints &amp; vintage watercolor postcards.">
+    <meta property="og:image" content="https://easycube-games.github.io/daily/postcards/pc_01_alpine_train.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="stylesheet" href="daily.css">
+    <script src="i18n.js" defer></script>
+    <script src="daily.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-group">
+          <div class="stamp-logo" aria-hidden="true">17</div>
+          <div class="brand-titles">
+            <h1 data-i18n="brandName">Postcard Logic</h1>
+            <div class="sub-meta">
+              <span class="pill-mode" id="puzzle-num-badge">#001 · Killer 6×6</span>
+              <span id="header-streak"></span>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-controls">
+          <button type="button" class="icon-btn" id="btn-rules" data-i18n="howToPlay">Rules</button>
+          <select class="lang-select" id="lang-select" aria-label="Language">
+            <option value="en-US">EN</option>
+            <option value="de-DE">DE</option>
+            <option value="ru-RU">RU</option>
+            <option value="fr-FR">FR</option>
+            <option value="es-ES">ES</option>
+            <option value="pt-BR">PT</option>
+            <option value="it-IT">IT</option>
+            <option value="pl-PL">PL</option>
+            <option value="tr-TR">TR</option>
+          </select>
+        </div>
+      </header>
+
+      <div class="comfort-bar">
+        <span class="calm-badge">🌿 <span data-i18n="noTimerBadge">No timer · Large print</span></span>
+        <div class="comfort-actions">
+          <button type="button" class="icon-btn" id="btn-large" aria-pressed="false" data-i18n="largePrint">Large</button>
+          <button type="button" class="icon-btn" id="btn-contrast" aria-pressed="false" data-i18n="highContrast">Contrast</button>
+          <button type="button" class="icon-btn" id="btn-ask-friend" data-i18n="askFriend">Ask a friend</button>
+        </div>
+      </div>
+
+      <main>
+        <!-- Mode switcher: Daily + 30-second interactive 4x4 warm-ups -->
+        <div class="mode-tabs" role="tablist" aria-label="Puzzle mode">
+          <button type="button" class="mode-tab is-active" id="tab-daily" data-i18n="tabDaily">Today's Daily</button>
+          <button type="button" class="mode-tab" id="tab-wkiller" data-i18n="tabWarmupKiller">30s Killer 4×4</button>
+          <button type="button" class="mode-tab" id="tab-wkakuro" data-i18n="tabWarmupKakuro">30s Kakuro 4×4</button>
+        </div>
+
+        <!-- Live 3-step interactive coach (teaches rules in 10 seconds directly on the board!) -->
+        <section id="coach-bar" class="coach-bar" aria-live="polite">
+          <div class="coach-head">
+            <span class="coach-title" id="coach-title">Quick guide (1/3)</span>
+            <button type="button" class="coach-skip" id="btn-coach-skip" data-i18n="coachSkip">Hide guide</button>
+          </div>
+          <p class="coach-text" id="coach-text"></p>
+        </section>
+
+        <section class="board-card" aria-label="Daily puzzle board">
+          <div class="board-wrap">
+            <div id="grid-board" class="grid-board" role="grid"></div>
+          </div>
+
+          <!-- Logical Hint Banner -->
+          <div id="hint-banner" class="hint-banner" role="status" aria-live="polite">
+            <h3 data-i18n="hintTitle">Logical Hint</h3>
+            <p id="hint-text"></p>
+            <div class="hint-actions">
+              <button type="button" class="btn-primary" id="btn-hint-apply" data-i18n="hintApply">Apply step</button>
+              <button type="button" class="btn-secondary" id="btn-hint-dismiss" data-i18n="hintGotIt">Got it</button>
+            </div>
+          </div>
+
+          <!-- One-Handed Large Print Numpad (directly under board so Coach + Board + Numpad fit above the fold!) -->
+          <div id="numpad" class="numpad cols-6" role="group" aria-label="Number pad"></div>
+
+          <!-- Tool Controls -->
+          <div class="action-row">
+            <button type="button" class="tool-btn" id="btn-notes" aria-pressed="false">
+              <span>✏️</span>
+              <span data-i18n="notes">Notes</span>
+            </button>
+            <button type="button" class="tool-btn" id="btn-undo">
+              <span>↩️</span>
+              <span data-i18n="undo">Undo</span>
+            </button>
+            <button type="button" class="tool-btn" id="btn-erase">
+              <span>⌫</span>
+              <span data-i18n="erase">Erase</span>
+            </button>
+            <button type="button" class="tool-btn" id="btn-hint">
+              <span>💡 <span id="hint-count">2/2</span></span>
+              <span data-i18n="hint">Hint</span>
+            </button>
+          </div>
+
+          <!-- Sum Combinations Helper -->
+          <div class="helper-box" aria-label="Sum combinations helper">
+            <div class="helper-header">
+              <span data-i18n="sumHelperTitle">Sum combinations</span>
+              <button type="button" class="helper-toggle" id="btn-helper-toggle" data-i18n="sumHelperHide">Hide</button>
+            </div>
+            <div class="helper-body" id="helper-body"></div>
+          </div>
+        </section>
+
+        <!-- Postcard Victory & Share Card -->
+        <section id="victory-card" class="victory-card" aria-live="polite">
+          <div class="postcard-hero">
+            <img id="victory-postcard-img" src="postcards/pc_01_alpine_train.jpg" alt="Vintage watercolor postcard">
+            <div class="postmark-stamp" id="postmark-label">DAILY #001</div>
+          </div>
+          <div class="victory-body">
+            <p class="victory-eyebrow" data-i18n="victoryEyebrow">Postcard unlocked</p>
+            <h2 id="victory-postcard-title">Alpine Morning Express</h2>
+            <p class="postcard-note" id="victory-postcard-note"></p>
+
+            <div class="stats-strip" id="victory-stats"></div>
+
+            <div class="emoji-preview" id="emoji-preview"></div>
+
+            <label class="speed-toggle-row">
+              <input type="checkbox" id="toggle-speed" checked>
+              <span data-i18n="showSpeedToggle">Include speed percentile on share card</span>
+            </label>
+
+            <div class="btn-row">
+              <button type="button" class="btn-primary" id="btn-share-result" data-i18n="shareResult">Share result</button>
+              <button type="button" class="btn-secondary" id="btn-save-image" data-i18n="saveImage">Save postcard</button>
+            </div>
+
+            <div class="next-row">
+              <span id="next-countdown"></span>
+              <button type="button" class="text-action" id="btn-try-next"></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Two-Tier Funnel: Upcoming Android App + Live Cross-Promo -->
+        <section class="funnel-section">
+          <div class="app-cta-card">
+            <span class="cta-badge" data-i18n="ctaAppBadge">Coming to Android</span>
+            <h3 data-i18n="ctaAppTitle">Love calm number puzzles?</h3>
+            <p data-i18n="ctaAppDesc">200+ large-print Kakuro &amp; Killer Sudoku puzzles, 25 vintage watercolor postcards, and 100% offline play.</p>
+            <div class="btn-row">
+              <button type="button" class="btn-primary" id="btn-notify-app" data-i18n="ctaAppBtn">Notify me on launch</button>
+            </div>
+          </div>
+
+          <div class="cross-promo-block">
+            <h3 data-i18n="crossPromoHeading">More calm, no-timer puzzles by Easy Cube</h3>
+            <div class="cross-grid">
+              <a
+                class="promo-card"
+                href="https://play.google.com/store/apps/details?id=com.easycube.keepsake&amp;utm_source=web_daily&amp;utm_medium=cross_promo&amp;utm_campaign=keepsake"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track-link="crosspromo_keepsake_clicked"
+              >
+                <img src="../assets/keepsake-nonogram.webp" width="54" height="54" alt="Keepsake Nonogram">
+                <div class="promo-meta">
+                  <h4>Keepsake Nonogram</h4>
+                  <p data-i18n="keepsakeDesc">★5.0 · Large-print watercolor Nonograms. Zero timers, pure calm.</p>
+                  <span class="promo-cta" data-i18n="getOnPlay">Google Play</span> →
+                </div>
+              </a>
+
+              <a
+                class="promo-card"
+                href="https://play.google.com/store/apps/details?id=com.easycube.alibigrid&amp;utm_source=web_daily&amp;utm_medium=cross_promo&amp;utm_campaign=alibi"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track-link="crosspromo_alibi_clicked"
+              >
+                <img src="../assets/alibi-manor.webp" width="54" height="54" alt="Alibi Manor">
+                <div class="promo-meta">
+                  <h4>Alibi Manor</h4>
+                  <p data-i18n="alibiDesc">60 cozy detective logic mysteries. Pure deduction, no guessing.</p>
+                  <span class="promo-cta" data-i18n="getOnPlay">Google Play</span> →
+                </div>
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <a href="../" data-i18n="backToStudio">All Easy Cube Games</a>
+        <a href="../policies/PrivacyPolicy_PostcardLogic.html" data-i18n="privacy">Privacy</a>
+      </footer>
+    </div>
+
+    <!-- Rules Modal -->
+    <div id="rules-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <div class="modal-box">
+        <h2 id="rules-title" data-i18n="rulesTitle">How to Play</h2>
+        <ul id="rules-list"></ul>
+        <button type="button" class="btn-primary" id="btn-rules-close" style="width:100%" data-i18n="close">Close</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
